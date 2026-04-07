@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Audio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fontsource.org/inter.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+  
+  .glass-panel {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .calc-btn {
+    transition: all 0.1s;
+  }
+  
+  .calc-btn:active {
+    transform: scale(0.95);
+  }
+</style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+<div class="glass-panel w-full max-w-md rounded-3xl overflow-hidden p-6 md:p-8">
+  
+  <h1 class="text-2xl font-bold text-white mb-6 text-center tracking-wide">
+    <i class="fa-solid fa-volume-high text-blue-500 mr-2"></i>Audio
+  </h1>
+  
+  <div class="bg-slate-900 rounded-2xl p-6 mb-6 shadow-inner text-right relative overflow-hidden group">
+    <div id="calcHistory" class="text-slate-400 text-sm h-6 mb-1 transition-all"></div>
+    <input id="calcInput" type="text" placeholder="0" 
+      class="w-full bg-transparent text-4xl md:text-5xl font-light text-white outline-none text-right placeholder-slate-600"
+      oninput="updateCalcDisplay()">
+  </div>
+
+  <div class="grid grid-cols-4 gap-3 md:gap-4">
+    <button onclick="clearCalc()" class="calc-btn col-span-2 bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white rounded-xl font-bold text-xl py-4">AC</button>
+    <button onclick="add('(')" class="calc-btn bg-slate-700 text-slate-200 hover:bg-slate-600 rounded-xl font-bold text-xl py-4">(</button>
+    <button onclick="add(')')" class="calc-btn bg-slate-700 text-slate-200 hover:bg-slate-600 rounded-xl font-bold text-xl py-4">)</button>
+
+    <button onclick="add('7')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">7</button>
+    <button onclick="add('8')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">8</button>
+    <button onclick="add('9')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">9</button>
+    <button onclick="add('/')" class="calc-btn bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-2xl py-4">÷</button>
+
+    <button onclick="add('4')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">4</button>
+    <button onclick="add('5')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">5</button>
+    <button onclick="add('6')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">6</button>
+    <button onclick="add('*')" class="calc-btn bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-2xl py-4">×</button>
+
+    <button onclick="add('1')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">1</button>
+    <button onclick="add('2')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">2</button>
+    <button onclick="add('3')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">3</button>
+    <button onclick="add('-')" class="calc-btn bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-2xl py-4">−</button>
+
+    <button onclick="add('0')" class="calc-btn col-span-2 bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">0</button>
+    <button onclick="add('.')" class="calc-btn bg-slate-700/50 hover:bg-slate-600 rounded-xl font-bold text-2xl py-4">.</button>
+    <button onclick="calculate()" class="calc-btn bg-green-500 hover:bg-green-400 text-white rounded-xl font-bold text-2xl py-4">=</button>
+  </div>
+</div>
+
+<!-- Audio Elements for Calculator Sounds -->
+<audio id="sound0" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%201.m4a" preload="auto"></audio>
+<audio id="sound1" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%202.m4a" preload="auto"></audio>
+<audio id="sound2" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%203.m4a" preload="auto"></audio>
+<audio id="sound3" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%204.m4a" preload="auto"></audio>
+<audio id="sound4" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%205.m4a" preload="auto"></audio>
+<audio id="sound5" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%206.m4a" preload="auto"></audio>
+<audio id="sound6" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%207.m4a" preload="auto"></audio>
+<audio id="sound7" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%208.m4a" preload="auto"></audio>
+<audio id="sound8" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%209.m4a" preload="auto"></audio>
+<audio id="sound9" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/Nueva%20grabaci%C3%B3n%2010.m4a" preload="auto"></audio>
+<audio id="soundEquals" src="https://ia600108.us.archive.org/5/items/nueva-grabacion-6/dry-fart.mp3" preload="auto"></audio>
+
+<script>
+let historyVal = '';
+let hasResult = false;
+const calcInput = document.getElementById('calcInput');
+const calcHistory = document.getElementById('calcHistory');
+
+function updateCalcDisplay() {
+  // Keep display updated
+}
+
+function playSound(num) {
+  const sound = document.getElementById('sound' + num);
+  if (sound) {
+    sound.currentTime = 0;
+    if (num === 'Equals') {
+      sound.volume = 0.3;
+    } else {
+      sound.volume = 0.5;
+    }
+    sound.play().catch(e => console.log('Audio play failed:', e));
+  }
+}
+
+function add(v) {
+  if (v >= '0' && v <= '9') {
+    playSound(v);
+  }
+  
+  if (hasResult && v >= '0' && v <= '9') {
+    calcInput.value = v;
+    historyVal = '';
+    calcHistory.innerText = '';
+    hasResult = false;
+  } 
+  else if (hasResult && ['+', '-', '*', '/', '.', '(', ')'].includes(v)) {
+    calcInput.value += v;
+    hasResult = false;
+  }
+  else {
+    if (hasResult && v >= '0' && v <= '9') {
+      calcInput.value = v;
+      hasResult = false;
+    } else {
+      calcInput.value += v;
+    }
+  }
+  updateCalcDisplay();
+}
+
+function clearCalc() {
+  calcInput.value = '';
+  historyVal = '';
+  calcHistory.innerText = '';
+  hasResult = false;
+  updateCalcDisplay();
+}
+
+function calculate() {
+  playSound('Equals');
+  
+  try {
+    const expression = calcInput.value;
+    if(!expression) return;
+    
+    const result = eval(expression); 
+    const formattedResult = Number.isInteger(result) ? result : result.toFixed(4).replace(/\.?0+$/, "");
+    
+    historyVal = expression + ' =';
+    calcHistory.innerText = historyVal;
+    
+    calcInput.value = formattedResult;
+    hasResult = true;
+    
+  } catch (e) {
+    calcHistory.innerText = 'Error';
+  }
+}
+
+// Keyboard support
+document.addEventListener('keydown', function(e) {
+  const key = e.key;
+  
+  if (key >= '0' && key <= '9') {
+    add(key);
+  } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+    add(key);
+  } else if (key === '.') {
+    add('.');
+  } else if (key === '(' || key === ')') {
+    add(key);
+  } else if (key === 'Enter' || key === '=') {
+    e.preventDefault();
+    calculate();
+  } else if (key === 'Backspace') {
+    calcInput.value = calcInput.value.slice(0, -1);
+  } else if (key === 'Escape') {
+    clearCalc();
+  }
+});
+</script>
+</body>
+</html>
+
